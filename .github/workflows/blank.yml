@@ -31,14 +31,18 @@ jobs:
         run: pip install buildozer==1.6.0 cython==0.29.37
       - name: Install Android build tools 36.0.0
         run: |
-          mkdir -p $HOME/.buildozer/android/platform/android-sdk/cmdline-tools
+          SDK=$HOME/.buildozer/android/platform/android-sdk
+          mkdir -p $SDK/cmdline-tools
           cd $HOME/.buildozer/android/platform
           wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdtools.zip
           unzip -q -o cmdtools.zip -d tmp_cmd
-          rm -rf android-sdk/cmdline-tools/latest
-          mv tmp_cmd/cmdline-tools android-sdk/cmdline-tools/latest
-          yes | android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=$HOME/.buildozer/android/platform/android-sdk --licenses > /dev/null || true
-          android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=$HOME/.buildozer/android/platform/android-sdk "build-tools;36.0.0" "platform-tools"
+          rm -rf $SDK/cmdline-tools/latest
+          mv tmp_cmd/cmdline-tools $SDK/cmdline-tools/latest
+          yes | $SDK/cmdline-tools/latest/bin/sdkmanager --sdk_root=$SDK --licenses > /dev/null || true
+          $SDK/cmdline-tools/latest/bin/sdkmanager --sdk_root=$SDK "build-tools;36.0.0" "platform-tools"
+          mkdir -p $SDK/tools
+          rm -rf $SDK/tools/bin
+          ln -s $SDK/cmdline-tools/latest/bin $SDK/tools/bin
       - name: Build APK
         run: buildozer android debug
       - uses: actions/upload-artifact@v4
