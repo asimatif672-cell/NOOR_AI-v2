@@ -29,6 +29,16 @@ jobs:
           sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev
       - name: Install Buildozer
         run: pip install buildozer==1.6.0 cython==0.29.37
+      - name: Install Android build tools 36.0.0
+        run: |
+          mkdir -p $HOME/.buildozer/android/platform/android-sdk/cmdline-tools
+          cd $HOME/.buildozer/android/platform
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdtools.zip
+          unzip -q -o cmdtools.zip -d tmp_cmd
+          rm -rf android-sdk/cmdline-tools/latest
+          mv tmp_cmd/cmdline-tools android-sdk/cmdline-tools/latest
+          yes | android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=$HOME/.buildozer/android/platform/android-sdk --licenses > /dev/null || true
+          android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=$HOME/.buildozer/android/platform/android-sdk "build-tools;36.0.0" "platform-tools"
       - name: Build APK
         run: buildozer android debug
       - uses: actions/upload-artifact@v4
