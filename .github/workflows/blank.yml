@@ -26,16 +26,35 @@ jobs:
       - name: Install system packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip
+          sudo apt-get install -y git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev build-essential ccache
 
       - name: Install Buildozer
         run: |
           python -m pip install --upgrade pip
-          pip install --upgrade buildozer cython
+          pip install --upgrade buildozer cython==0.29.36 virtualenv
+
+      - name: Prepare Android SDK by hand
+        run: |
+          SDK=$HOME/.buildozer/android/platform/android-sdk
+          mkdir -p $SDK/cmdline-tools
+          cd $HOME
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdtools.zip
+          unzip -q cmdtools.zip -d cmdtmp
+          mv cmdtmp/cmdline-tools $SDK/cmdline-tools/latest
+          yes | $SDK/cmdline-tools/latest/bin/sdkmanager --sdk_root=$SDK --licenses || true
+          $SDK/cmdline-tools/latest/bin/sdkmanager --sdk_root=$SDK "platform-tools" "platforms;android-33" "build-tools;35.0.0"
+          ls $SDK/build-tools
+
+      - name: Fix buildozer.spec
+        run: |
+          sed -i '/^android.skip_update/d' buildozer.spec
+          sed -i '/^android.accept_sdk_license/d' buildozer.spec
+          sed -i '/^android.build_tools_version/d' buildozer.spec
+          sed -i '/^\[app\]/a android.skip_update = True\nandroid.accept_sdk_license = True\nandroid.build_tools_version = 35.0.0' buildozer.spec
 
       - name: Build APK
         run: |
-          yes | buildozer android debug
+          yes | buildozer -v android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
