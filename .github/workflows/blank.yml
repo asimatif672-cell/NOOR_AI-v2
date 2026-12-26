@@ -43,7 +43,10 @@ jobs:
           mv cmdtmp/cmdline-tools $SDK/cmdline-tools/latest
           yes | $SDK/cmdline-tools/latest/bin/sdkmanager --sdk_root=$SDK --licenses || true
           $SDK/cmdline-tools/latest/bin/sdkmanager --sdk_root=$SDK "platform-tools" "platforms;android-33" "build-tools;35.0.0"
+          mkdir -p $SDK/tools/bin
+          ln -sf $SDK/cmdline-tools/latest/bin/sdkmanager $SDK/tools/bin/sdkmanager
           ls $SDK/build-tools
+          ls $SDK/tools/bin
 
       - name: Fix buildozer.spec
         run: |
