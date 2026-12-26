@@ -48,6 +48,14 @@ jobs:
           ls $SDK/build-tools
           ls $SDK/tools/bin
 
+      - name: Remove certifi from app and spec
+        run: |
+          sed -i 's/,certifi//' buildozer.spec
+          sed -i '/^import certifi$/d' main.py
+          sed -i 's/^import os, json, time, threading, ssl, urllib.request$/import os, json, time, threading, ssl, urllib.request/' main.py
+          sed -i 's/ssl.create_default_context(cafile=certifi.where())/ssl.create_default_context()/' main.py
+          grep -n certifi buildozer.spec main.py || echo "certifi removed"
+
       - name: Fix buildozer.spec
         run: |
           sed -i '/^android.skip_update/d' buildozer.spec
